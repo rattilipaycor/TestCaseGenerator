@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TestCaseGenerator.API/TestCaseGenerator.API.csproj" />
+    <Project Path="src/TestCaseGenerator.Application/TestCaseGenerator.Application.csproj" />
+    <Project Path="src/TestCaseGenerator.Domain/TestCaseGenerator.Domain.csproj" />
+    <Project Path="src/TestCaseGenerator.Infrastructure/TestCaseGenerator.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TestCaseGenerator.API.Tests/TestCaseGenerator.API.Tests.csproj" />
+    <Project Path="tests/TestCaseGenerator.Application.Tests/TestCaseGenerator.Application.Tests.csproj" />
+    <Project Path="tests/TestCaseGenerator.Domain.Tests/TestCaseGenerator.Domain.Tests.csproj" />
+    <Project Path="tests/TestCaseGenerator.Infrastructure.Tests/TestCaseGenerator.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -79,6 +79,7 @@ public class UserStory
         if (string.IsNullOrWhiteSpace(thenAction)) throw new ArgumentException("ThenAction is required.", nameof(thenAction));
         if (string.IsNullOrWhiteSpace(acceptanceCriteria)) throw new ArgumentException("AcceptanceCriteria is required.", nameof(acceptanceCriteria));
 
+        // Modified by AI on 05/08/2026. Edit #1.
         Role = role;
         Feature = feature;
         Benefit = benefit;
@@ -88,7 +89,6 @@ public class UserStory
         AcceptanceCriteria = acceptanceCriteria;
         Title = $"As a {role}, I want to {feature}, so that {benefit}";
         Status = StoryStatus.Pending;
-        _testCases.Clear();
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 

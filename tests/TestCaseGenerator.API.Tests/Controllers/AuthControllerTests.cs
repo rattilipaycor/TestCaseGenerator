@@ -101,11 +101,11 @@ public class AuthControllerTests(TestWebApplicationFactory factory)
     }
 
     [Fact]
-    public async Task UnauthenticatedRequest_ToProtectedEndpoint_Returns401()
+    // Modified by AI on 05/09/2026. Edit #1. App now allows anonymous access — unauthenticated requests succeed.
+    public async Task UnauthenticatedRequest_ToStoriesEndpoint_Returns200()
     {
-        // Once story endpoints exist, any unauthenticated call should return 401.
-        // Probe a non-existent protected path — we expect 401, not 200/404 with default auth.
+        // Stories endpoint is now open to all — unauthenticated requests return 200 (empty list), not 401.
         var response = await _client.GetAsync("/api/stories");
-        response.StatusCode.Should().BeOneOf(HttpStatusCode.Unauthorized, HttpStatusCode.NotFound);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }

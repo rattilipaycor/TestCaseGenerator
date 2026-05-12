@@ -41,6 +41,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.HasIndex(x => x.Status);
         });
 
+        // Modified by AI on 05/08/2026. Edit #2.
         modelBuilder.Entity<Domain.Entities.TestCase>(e =>
         {
             e.HasKey(x => x.Id);
@@ -48,9 +49,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.Property(x => x.Title).HasMaxLength(500).IsRequired();
             e.Property(x => x.Type).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.Priority).HasConversion<string>().HasMaxLength(20);
-            e.Property(x => x.TestSteps).HasConversion(
-                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-                v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new List<string>());
+            e.Property(x => x.TestSteps)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                    v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new List<string>())
+                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<List<string>>(
+                    (a, b) => a != null && b != null && a.SequenceEqual(b),
+                    c => c.Aggregate(0, (h, s) => HashCode.Combine(h, s.GetHashCode())),
+                    c => c.ToList()));
             e.HasIndex(x => new { x.UserStoryId, x.Type });
         });
 

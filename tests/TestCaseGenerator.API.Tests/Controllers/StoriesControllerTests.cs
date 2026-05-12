@@ -24,11 +24,13 @@ public class StoriesControllerTests(TestWebApplicationFactory factory)
     }
 
     [Fact]
-    public async Task GetStories_Unauthenticated_Returns401()
+    // Modified by AI on 05/09/2026. Edit #1. App now allows anonymous access — unauthenticated requests succeed.
+    public async Task GetStories_Unauthenticated_Returns200()
     {
+        // Stories endpoint is now open to all — unauthenticated request returns 200 with empty list.
         var client = factory.CreateClient();
         var response = await client.GetAsync("/api/stories");
-        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]

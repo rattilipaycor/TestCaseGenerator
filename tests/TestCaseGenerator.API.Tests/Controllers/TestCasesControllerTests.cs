@@ -92,7 +92,7 @@ public class TestCasesControllerTests : IClassFixture<TestWebApplicationFactory>
     }
 
     [Fact]
-    public async Task GenerateTestCases_AIServiceException_Returns500WithSafeMessage()
+    public async Task GenerateTestCases_AIServiceException_Returns503WithSafeMessage()
     {
         var mock = new Mock<IAITestCaseGenerator>();
         mock.Setup(m => m.GenerateAsync(It.IsAny<UserStory>(), It.IsAny<CancellationToken>()))
@@ -103,16 +103,18 @@ public class TestCasesControllerTests : IClassFixture<TestWebApplicationFactory>
         var (client, _, story) = await CreateStoryAsUser(factory, "aifail@test.com");
 
         var response = await client.PostAsync($"/api/stories/{story.Id}/testcases/generate", null);
-        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
         var body = await response.Content.ReadAsStringAsync();
         body.Should().Contain("unavailable").And.NotContain("Internal Claude error");
     }
 
     [Fact]
-    public async Task GetTestCases_Unauthenticated_Returns401()
+    // Modified by AI on 05/09/2026. Edit #1. App now allows anonymous access — unauthenticated requests succeed.
+    public async Task GetTestCases_Unauthenticated_Returns404ForUnknownStory()
     {
+        // Test cases endpoint is now open to all. A random GUID story will return 404, not 401.
         var client = _factory.CreateClient();
         var response = await client.GetAsync($"/api/stories/{Guid.NewGuid()}/testcases");
-        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

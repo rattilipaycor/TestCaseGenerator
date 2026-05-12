@@ -24,6 +24,7 @@ public class AuthService(
 {
     private readonly JwtSettings _jwt = jwtOptions.Value;
 
+    // Modified by AI on 05/09/2026. Edit #1.
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var existing = await userManager.FindByEmailAsync(request.Email);
@@ -42,12 +43,28 @@ public class AuthService(
         if (!result.Succeeded)
             throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
 
-        const string role = "QAEngineer";
-        if (!await roleManager.RoleExistsAsync(role))
-            await roleManager.CreateAsync(new IdentityRole(role));
-        await userManager.AddToRoleAsync(user, role);
+        // If anything after user creation fails, delete the user so the caller can retry cleanly
+        // with the same email instead of getting a "duplicate email" error on the next attempt.
+        try
+        {
+            const string role = "QAEngineer";
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
+                // Another concurrent request may have already created the role — that's fine.
+                if (!roleResult.Succeeded && !await roleManager.RoleExistsAsync(role))
+                    throw new InvalidOperationException(
+                        "Failed to create role: " + string.Join("; ", roleResult.Errors.Select(e => e.Description)));
+            }
 
-        return await IssueTokensAsync(user, role, ct);
+            await userManager.AddToRoleAsync(user, role);
+            return await IssueTokensAsync(user, role, ct);
+        }
+        catch
+        {
+            await userManager.DeleteAsync(user);
+            throw;
+        }
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
